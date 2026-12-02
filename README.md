@@ -1,5 +1,9 @@
 # EDPay Shopify payments integration preview
 
+## Version 1.6.1
+
+This patch updates release metadata and documents alignment with EDPay Partner API v1. The payment flow remains payment creation followed by hosted checkout at `/v1/payments/{id}/public-checkout`, with separate stable idempotency keys; request behavior is unchanged.
+
 This repository contains an integration preview (beta), not a production-ready or Shopify-certified payments app. The Node.js service creates a payment parent and hosted checkout child, returns the hosted URL to Shopify's offsite payment-session request, and resolves/rejects the Shopify payment session from a verified EDPay webhook.
 
 > **Important limitation:** Shopify's required mTLS and access-token configuration must be provisioned correctly. The local JSON mapping store supports a single Node process only. EDPay's hosted checkout contract does not document a merchant return URL, so this preview cannot guarantee the buyer is redirected back to Shopify after checkout. Do not treat browser redirects or webhook acknowledgements as a substitute for confirmed Shopify state.
