@@ -1,8 +1,11 @@
 # EDPay Shopify payments integration preview
 
-## Version 1.6.1
+## Version 1.6.2
 
-This patch updates release metadata and documents alignment with EDPay Partner API v1. The payment flow remains payment creation followed by hosted checkout at `/v1/payments/{id}/public-checkout`, with separate stable idempotency keys; request behavior is unchanged.
+This patch updates release metadata and uses the current hosted checkout URL format `/pay/{token}?pk=...` returned by EDPay. The Shopify integration continues to create a payment and then a hosted checkout session; custom server-to-server wallet authorization is outside this app's current flow.
+
+EDPay Wallet follows the hosted-checkout contract. This integration redirects the buyer to the EDPay-hosted checkout, where the buyer chooses account approval (device approval or email code) or QR when available. The integration does not make custom wallet authorization calls. For a custom server-to-server UI, `POST /v1/payments` returns `data.edpay_wallet.qr` as JSON metadata (`type=edpay-wallet-payment`, `version=1`, `challenge_id`), without an image, URL, link, amount, currency, or secret; generate the QR image locally and confirm payment through status or a verified webhook.
+
 
 This repository contains an integration preview (beta), not a production-ready or Shopify-certified payments app. The Node.js service creates a payment parent and hosted checkout child, returns the hosted URL to Shopify's offsite payment-session request, and resolves/rejects the Shopify payment session from a verified EDPay webhook.
 
@@ -18,7 +21,7 @@ The offsite flow delegates payment-method choice to hosted EDPay checkout. A mer
 
 ## Requirements
 
-- Node.js 18 or later (the service uses the built-in `fetch` API)
+- Node.js 22.23.5+, 24.22.3+, or 26.13.1+ on a supported LTS line (the service uses the built-in `fetch` API)
 - npm
 - EDPay partner API keys and an EDPay webhook signing secret
 - A public HTTPS development URL/tunnel if sending callbacks to a local service
@@ -74,7 +77,7 @@ curl --cert /secure/path/shopify-client.crt --key /secure/path/shopify-client.ke
   -d '{"id":"attempt-10492","gid":"gid://shopify/PaymentSession/example","group":"opaque-group","session_id":"opaque-session","amount":"500.00","currency":"MZN","test":true,"merchant_locale":"en","payment_method":{"type":"offsite","data":{"cancel_url":"https://shop.example/checkouts/complete"}},"proposed_at":"2026-11-16T10:00:00Z","kind":"sale"}'
 ```
 
-The service creates one parent payment with `POST /v1/payments`, then starts hosted checkout for that payment with `POST /v1/payments/{id}/public-checkout`, using Shopify's stable payment attempt ID for idempotency. It builds the hosted URL from the returned opaque token and public key at `https://pay.edutecka.com/pay?token=...&pk=...`.
+The service creates one parent payment with `POST /v1/payments`, then starts hosted checkout for that payment with `POST /v1/payments/{id}/public-checkout`, using Shopify's stable payment attempt ID for idempotency. It builds the hosted URL from the returned opaque token and public key at `https://pay.edutecka.com/pay/{token}?pk=...`.
 
 ## Work required before production use
 
@@ -100,7 +103,6 @@ MIT. See [LICENSE](LICENSE).
 - [Python](https://github.com/edutecka/edpay-python-sdk)
 - [PHP](https://github.com/edutecka/edpay-php-sdk)
 - [Java](https://github.com/edutecka/edpay-java-sdk)
-- [.NET](https://github.com/edutecka/edpay-dot-net-sdk)
 
 ## Other official e-commerce plugin repositories
 
